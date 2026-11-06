@@ -12,6 +12,9 @@ pnpm = "latest"
 "pipx:jupytext" = "latest"
 "pipx:nbdime" = "latest"
 jactionlint = "latest"
+"npm:tesults-mcp" = "latest"
+fnox = { version = "latest", workflow = "release.yml" }
+age = "latest"
 
 [settings]
 env_file = ".env"

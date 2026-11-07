@@ -15,9 +15,6 @@ backend = "ssh"
 key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINtR9uu/tD0SNXfh75fS2sACiGlBMhxfhCxgbBsp+21i"
 backends.ssh.program = "git-ssh-sign.sh"
 
-[git]
-sign-on-push = true
-
 [template-aliases]
 'format_short_signature(signature)' = 'coalesce(signature.name(), signature.email())'
 
@@ -72,4 +69,5 @@ patterns = [
 ]
 
 [revsets]
-log = 'present(@) | ancestors((immutable_heads().. ~ (((working_copies() ~ @) & empty() & description(exact:"")) ~ (bookmarks() | merges()))), 2) | trunk()'
+git-sign-on-push = "~signed() & mine()"
+log ='present(@) | ancestors((immutable_heads().. ~ (((working_copies() ~ @) & empty() & description(exact:"")) ~ (bookmarks() | merges()))), 2) | trunk()'

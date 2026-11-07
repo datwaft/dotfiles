@@ -19,12 +19,17 @@ backends.ssh.program = "git-ssh-sign.sh"
 [template-aliases]
 'format_short_signature(signature)' = 'coalesce(signature.name(), signature.email())'
 
-[revset-aliases]
-'nearest_bookmark()' = 'heads(bookmarks() & ::@)'
+[revset-aliases.'nearest_bookmark()']
+definition = 'heads(bookmarks() & ::@)'
+doc = "Closest ancestor of @ with a bookmark"
 
-[aliases]
-nb = ["log", "-r", "nearest_bookmark()", "--no-graph", "-T", "bookmarks"]
-nearest-bookmark = ["log", "-r", "nearest_bookmark()", "--no-graph", "-T", "bookmarks"]
+[aliases.nearest-bookmark]
+definition = ["log", "-r", "nearest_bookmark()", "--no-graph", "-T", "bookmarks"]
+doc = "Print the closest ancestor bookmark of @"
+
+[aliases.nb]
+definition = ["nearest-bookmark"]
+doc = "Alias of nearest-bookmark"
 
 [fix.tools.sort-word-list]
 command = ["env", "LC_ALL=C", "sort", "-u"]
@@ -71,4 +76,6 @@ patterns = [
 
 [revsets]
 git-sign-on-push = "~signed() & mine()"
+# Skip an empty, undescribed working-copy commit
+bookmark-advance-to = 'heads(::@ ~ (empty() & description(exact:"")))'
 log ='present(@) | ancestors((immutable_heads().. ~ (((working_copies() ~ @) & empty() & description(exact:"")) ~ (bookmarks() | merges()))), 2) | trunk()'

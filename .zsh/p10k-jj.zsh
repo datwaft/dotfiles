@@ -53,73 +53,47 @@ prompt_jj_vcs() {
 # Its function is to extract the necessary information from the jj workspace and build the segment display string
 _jj_vcs_async() {
   local workspace=$1
-  local max_depth=${JJ_PROMPT_MAX_DEPTH:-80} # override to search deeper ancestry if needed
 
+  # The nearest commit with a local bookmark along the first-parent chain of `@`.
+  local nearest='heads(first_ancestors(@) & bookmarks())'
   local jj_template='
     join("|",
       self.change_id().shortest(4),
-      if(self.local_bookmarks().len() > 0, self.local_bookmarks().first().name(), ""),
-      if(self.local_bookmarks().len() > 0, !self.local_bookmarks().first().synced(), false),
+      revset("'$nearest'").map(|c| c.local_bookmarks().first().name()).join(""),
+      revset("'$nearest'").map(|c| !c.local_bookmarks().first().synced()).join(""),
+      if(revset("'$nearest'").len() > 0, revset("('$nearest')..@ & first_ancestors(@)").len(), ""),
       self.empty(),
       (self.description().len() > 0),
       self.conflict(),
-      if(self.current_working_copy(), self.diff().files().filter(|f| f.status()=="added").len(), 0),
-      if(self.current_working_copy(), self.diff().files().filter(|f| f.status()=="modified").len(), 0),
-      if(self.current_working_copy(), self.diff().files().filter(|f| f.status()=="removed").len(), 0),
-      if(self.current_working_copy(), self.diff().files().filter(|f| (f.status()=="renamed") || (f.status()=="copied")).len(), 0)
-    ) ++ "\n"
+      self.diff().files().filter(|f| f.status()=="added").len(),
+      self.diff().files().filter(|f| f.status()=="modified").len(),
+      self.diff().files().filter(|f| f.status()=="removed").len(),
+      self.diff().files().filter(|f| (f.status()=="renamed") || (f.status()=="copied")).len()
+    )
   '
 
   local raw_data=$(jj log --repository "$workspace" \
     --no-integrate-operation \
     --no-graph --color never \
-    -r "first_ancestors(@, ${max_depth})" \
+    -r @ \
     -T "$jj_template" 2>/dev/null) || return 1
 
-  [[ -z "$raw_data" ]] && return 1
+  local -a fields=("${(@s:|:)raw_data}")
+  (( ${#fields[@]} == 11 )) || return 1
 
-  local -a lines=("${(@f)raw_data}")
-  [[ ${#lines[@]} -eq 0 ]] && return 1
+  local change_id="${fields[1]}"
+  local nearest_bookmark="${fields[2]}" # nearest bookmark, if found
+  local is_nearest_bookmark_unsynced="${fields[3]}" # "true" if nearest bookmark is unsynced
+  local distance="${fields[4]}" # distance to the nearest bookmark, empty without one
+  local is_empty="${fields[5]}"
+  local has_desc="${fields[6]}"
+  local is_conflict="${fields[7]}"
+  local -i added=${fields[8]:-0}
+  local -i modified=${fields[9]:-0}
+  local -i deleted=${fields[10]:-0}
+  local -i renamed=${fields[11]:-0}
 
-  local -a wc_fields=() # working copy fields
-  local anchor="" # display anchor (nearest bookmark or change id)
-  local nearest_bookmark="" # nearest bookmark, if found
-  local is_nearest_bookmark_unsynced=false # true if nearest bookmark is unsynced
-  local distance="" # distance to the nearest bookmark
-
-  for (( idx = 1; idx <= ${#lines[@]}; idx++ )); do
-    local line=${lines[idx]}
-    [[ -z "$line" ]] && continue
-
-    local -a fields=("${(@s:|:)line}")
-
-    if (( idx == 1 )); then
-      wc_fields=("${fields[@]}")
-    fi
-
-    if [[ -z "$nearest_bookmark" && -n "${fields[2]}" ]]; then
-      nearest_bookmark="${fields[2]}"
-      anchor="$nearest_bookmark"
-      is_nearest_bookmark_unsynced="${fields[3]}"
-      distance=$((idx - 1))
-    fi
-  done
-
-  (( ${#wc_fields[@]} == 0 )) && return 1
-
-  local change_id="${wc_fields[1]}"
-  local is_empty="${wc_fields[4]}"
-  local has_desc="${wc_fields[5]}"
-  local is_conflict="${wc_fields[6]}"
-  local -i added=${wc_fields[7]:-0}
-  local -i modified=${wc_fields[8]:-0}
-  local -i deleted=${wc_fields[9]:-0}
-  local -i renamed=${wc_fields[10]:-0}
-
-  if [[ -z "$anchor" ]]; then
-    anchor="$change_id"
-    distance=""
-  fi
+  local anchor="${nearest_bookmark:-$change_id}" # display anchor (nearest bookmark or change id)
 
   # When inside the home-directory (dotfiles) repo, hide the segment unless
   # there is something worth acting on: uncommitted changes, conflicts,

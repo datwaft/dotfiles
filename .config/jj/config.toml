@@ -8,6 +8,7 @@ email = "datwaftx@gmail.com"
 default-command = "log"
 diff-formatter = "difft"
 diff-editor = ":builtin"
+merge-editor = ":editor"
 
 [signing]
 behavior = "drop"

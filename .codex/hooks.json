@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh -c 'rex __internal session-start --agent codex 2>/dev/null || true'",
+            "command": "~/.agents/hooks/jj-context.zsh",
             "timeout": 5
           }
         ]
@@ -28,8 +28,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.agents/hooks/jj-context.zsh",
-            "timeout": 5
+            "command": "/bin/sh -c 'rex __internal session-start --agent codex 2>/dev/null || true'",
+            "timeout": 5,
+            "statusMessage": "Loading Rex terminal context"
           }
         ]
       }

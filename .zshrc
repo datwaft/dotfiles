@@ -106,6 +106,14 @@ function zvm_config() {
   ZVM_VI_SURROUND_BINDKEY=s-prefix
 }
 
+function clear-screen-scrollback() {
+  emulate -L zsh
+  if [[ -n "$REX_BLOCK" ]] && (( LINES > 1 )); then
+    printf '\n%.0s' {1..$((LINES - 1))} > /dev/tty
+  fi
+  zle clear-screen
+}
+
 function zvm_after_init() {
   # Search history with <Up> and <Down>
   bindkey '^[[A' history-substring-search-up '^[[B' history-substring-search-down
@@ -134,6 +142,10 @@ function zvm_after_init() {
   autoload -z edit-command-line
   zle -N edit-command-line
   bindkey '^F' edit-command-line
+  # Clear screen into scrollback with <C-l> in Rex
+  zle -N clear-screen-scrollback
+  bindkey '^L' clear-screen-scrollback
+  bindkey -M vicmd '^L' clear-screen-scrollback
   # Enable fzf keybinds
   which fzf &> /dev/null && source <(fzf --zsh)
   # Add `fzf-git-log-widget` keybind

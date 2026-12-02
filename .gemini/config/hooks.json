@@ -1,0 +1,25 @@
+{
+  "jj-context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "/bin/zsh ~/.agents/hooks/jj-context-agy.zsh",
+        "timeout": 5
+      }
+    ]
+  },
+  "jj-snapshot": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/zsh ~/.agents/hooks/jj-snapshot-after-edit-agy.zsh",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

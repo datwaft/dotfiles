@@ -93,6 +93,48 @@ rex.client = {}
 ---@param args? table<string, any>
 function rex.client.queue(name, args) end
 
+-- Custom UI (actions only)
+
+---@alias rex.UiFailureReason "cancelled" | "timeout" | "no_client" | "unsupported" | "busy" | "failed"
+---@alias rex.UiIcon "document" | "folder" | "branch" | "terminal" | "code" | "server" | "database" | "package" | "globe" | "link" | "person" | "tag" | "clock" | "star" | "gear" | "plus"
+
+---@class rex.UiInputOptions
+---@field title        string
+---@field placeholder? string
+---@field value?       string
+---@field confirm?     string
+---@field timeout?     number Seconds to wait; defaults to 300, max 3600
+
+---@class rex.UiPickItem
+---@field id        string
+---@field title?    string
+---@field subtitle? string
+---@field icon?     rex.UiIcon | string
+---@field detail?   string
+---@field selected? boolean Only with `multiple`
+
+---@class rex.UiPickOptions: rex.UiInputOptions
+---@field items        (string | rex.UiPickItem)[]
+---@field multiple?    boolean Return a list of selected item IDs
+---@field allow_other? boolean Return `{ text = "..." }` for custom text; cannot be combined with `multiple`
+
+rex.ui = {}
+
+--- Prompts for a line of text in the command palette. Returns the text, or `nil`, a reason, and an optional detail.
+---@param opts rex.UiInputOptions
+---@return string? text
+---@return rex.UiFailureReason? reason
+---@return string? detail
+function rex.ui.input(opts) end
+
+--- Prompts to pick from a list in the command palette. Returns the chosen ID, a list of IDs (`multiple`),
+--- or `{ text = string }` (`allow_other`); otherwise `nil`, a reason, and an optional detail.
+---@param opts rex.UiPickOptions
+---@return (string | string[] | { text: string })? choice
+---@return rex.UiFailureReason? reason
+---@return string? detail
+function rex.ui.pick(opts) end
+
 -- Calling Rex
 
 ---@class rex.SessionView
@@ -252,6 +294,29 @@ function rex.servers() end
 ---@param label string
 ---@return rex.Server
 function rex.server(label) end
+
+-- Settings
+
+--- Sets a dot-delimited Rex setting at load time. Pass `false` to remove a named item (such as a resume rule).
+---@param key   string
+---@param value boolean | number | string | table
+function rex.set(key, value) end
+
+---@class rex.Matcher
+
+---@class rex.PrefixMatcher: rex.Matcher
+---@overload fun(opts?: { prefix?: string }): rex.Matcher
+
+---@class rex.Match
+---@field uuid  rex.PrefixMatcher Matches a UUID (optionally prefixed via `rex.match.uuid { prefix = "..." }`)
+---@field id    rex.PrefixMatcher Matches an identifier (1–128 letters, digits, underscores)
+---@field name  rex.PrefixMatcher Matches a name (1–255 letters, digits, `_ . - @ : /`)
+---@field any   rex.Matcher       Matches any non-flag argument (only in resume rules with `detect = true`)
+---@field under fun(dir: string): rex.Matcher Matches a path inside `dir` (absolute or starting with `~`)
+
+--- Matchers for resume rules.
+---@type rex.Match
+rex.match = {}
 
 -- Other functions
 

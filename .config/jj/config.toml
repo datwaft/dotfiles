@@ -16,6 +16,20 @@ backend = "ssh"
 key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINtR9uu/tD0SNXfh75fS2sACiGlBMhxfhCxgbBsp+21i"
 backends.ssh.program = "git-ssh-sign.sh"
 
+[colors]
+"graph line0" = "#c4a7e7"
+"graph line1" = "#9ccfd8"
+"graph line2" = "#ebbcba"
+"graph line3" = "#f6c177"
+"graph line4" = "#31748f"
+"graph line5" = "#eb6f92"
+"graph line6" = "#c4a7e7"
+"graph line7" = "#9ccfd8"
+"graph line8" = "#ebbcba"
+"graph line9" = "#f6c177"
+"graph line10" = "#31748f"
+"graph line11" = "#eb6f92"
+
 [template-aliases]
 'format_short_signature(signature)' = 'coalesce(signature.name(), signature.email())'
 'format_short_commit_id(id)' = '""'

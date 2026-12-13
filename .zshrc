@@ -160,19 +160,25 @@ function zvm_after_init() {
 # Use user `$TERMINFO`
 export TERMINFO_DIRS="$TERMINFO_DIRS:$HOME/.local/share/terminfo"
 # Add user binaries to `$PATH`
-export PATH="$PATH:$HOME/.local/bin"
-export PATH="$PATH:$HOME/.bin"
-export PATH="$PATH:$HOME/perl5/bin"
+path+=(
+  "$HOME/.local/bin"
+  "$HOME/.bin"
+  "$HOME/perl5/bin"
+)
 # Add some macOS apps to `$PATH`
 if [[ "$OSTYPE" == darwin* ]]; then
-  export PATH="$PATH:/Applications/Wezterm.app/Contents/MacOS"
-  export PATH="$PATH:/Applications/kitty.app/Contents/MacOS"
-  export PATH="$PATH:/Applications/Neovide.app/Contents/MacOS"
+  path+=(
+    /Applications/Wezterm.app/Contents/MacOS
+    /Applications/kitty.app/Contents/MacOS
+    /Applications/Neovide.app/Contents/MacOS
+  )
 fi
-# Configure cargo
-export PATH="$HOME/.cargo/bin:$PATH"
-# Configure Bob (Neovim)
-export PATH="$HOME/.local/share/bob/nvim-bin:$PATH"
+# Configure Bob (Neovim) and Cargo
+path=(
+  "$HOME/.local/share/bob/nvim-bin"
+  "$HOME/.cargo/bin"
+  $path
+)
 # Configure GCP SDK
 source "$HOMEBREW_PREFIX/share/google-cloud-sdk/path.zsh.inc" 2> /dev/null
 source "$HOMEBREW_PREFIX/share/google-cloud-sdk/completion.zsh.inc" 2> /dev/null
@@ -184,20 +190,20 @@ if [[ "$OSTYPE" == linux* && -x "$HOME/.local/bin/start-1password-ssh-agent" ]];
   export SSH_AUTH_SOCK="$HOME/.1password/agent.sock"
 fi
 # Configure Amp CLI
-export PATH="$HOME/.amp/bin:$PATH"
+path=("$HOME/.amp/bin" $path)
 # Configure SDKMAN
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 # Configure pnpm
 if [[ "$OSTYPE" == darwin* ]]; then
   export PNPM_HOME="$HOME/Library/pnpm"
-  export PATH="$PNPM_HOME/bin:$PATH"
+  path=("$PNPM_HOME/bin" $path)
 fi
 # Refuse `pip install` outside of a virtual environment
 export PIP_REQUIRE_VIRTUALENV=1
 
 # Make `mise` tools available before deferred activation
-export PATH="$HOME/.local/share/mise/shims:$PATH"
+path=("$HOME/.local/share/mise/shims" $path)
 
 # Use Neovim as `$EDITOR`
 export EDITOR='nvim'

@@ -10,6 +10,8 @@ elif [[ "$OSTYPE" == linux* ]]; then
   HOMEBREW_BIN=/home/linuxbrew/.linuxbrew/bin/brew
 fi
 [[ -n "$HOMEBREW_BIN" && -x "$HOMEBREW_BIN" ]] || return
+# Keep the first occurrence of each directory in PATH
+typeset -U path PATH
 export HOMEBREW_BUNDLE_NO_LOCK=1
 export HOMEBREW_BUNDLE_FILE="$HOME/.Brewfile"
 # Let casks with `auto_updates true` update themselves instead of `brew upgrade`

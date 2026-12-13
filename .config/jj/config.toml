@@ -18,6 +18,7 @@ backends.ssh.program = "git-ssh-sign.sh"
 
 [template-aliases]
 'format_short_signature(signature)' = 'coalesce(signature.name(), signature.email())'
+'format_short_commit_id(id)' = '""'
 
 [revset-aliases.'nearest_bookmark()']
 definition = 'heads(bookmarks() & ::@)'

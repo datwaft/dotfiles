@@ -18,12 +18,6 @@ eval "$("$HOMEBREW_BIN" shellenv)"
 # `brew shellenv` emits nothing if Homebrew's `bin` and `sbin` lead `$PATH`.
 # Set `$HOMEBREW_PREFIX` from `$HOMEBREW_BIN` if it was not inherited.
 export HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-${HOMEBREW_BIN:h:h}}"
-export CC="$HOMEBREW_PREFIX/opt/llvm/bin/clang"
-export CXX="$HOMEBREW_PREFIX/opt/llvm/bin/clang++"
-[[ "$OSTYPE" == darwin* ]] && export DYLD_LIBRARY_PATH="$HOMEBREW_PREFIX/lib:$DYLD_LIBRARY_PATH"
-export LDFLAGS="-L$HOMEBREW_PREFIX/lib"
-export CPPFLAGS="-I$HOMEBREW_PREFIX/include"
-export LIBRARY_PATH="$LIBRARY_PATH:$HOMEBREW_PREFIX/lib"
 export SHARP_IGNORE_GLOBAL_LIBVIPS=1
 export PERL5LIB="$HOME/perl5/lib/perl5"
 

@@ -45,6 +45,18 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal prompt-submit --agent codex 2>/dev/null || true'",
+            "timeout": 5,
+            "statusMessage": "Checking which Rex app is in use"
+          }
+        ]
+      }
     ]
   }
 }
